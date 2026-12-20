@@ -1,0 +1,120 @@
+name: oralai-platform
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    container_name: oralai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?POSTGRES_ADMIN_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_ADMIN_DB:-postgres}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=builtin --builtin-locale=C.UTF-8"
+      TZ: UTC
+      PGTZ: UTC
+      IDENTITY_DB_NAME: ${IDENTITY_DB_NAME:-oralai_identity}
+      IDENTITY_DB_USER: ${IDENTITY_DB_USER:-oralai_identity_user}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?IDENTITY_DB_PASSWORD must be set in .env}
+      ACADEMIC_DB_NAME: ${ACADEMIC_DB_NAME:-oralai_academic}
+      ACADEMIC_DB_USER: ${ACADEMIC_DB_USER:-oralai_academic_user}
+      ACADEMIC_DB_PASSWORD: ${ACADEMIC_DB_PASSWORD:?ACADEMIC_DB_PASSWORD must be set in .env}
+      EXAM_DB_NAME: ${EXAM_DB_NAME:-oralai_exam}
+      EXAM_DB_USER: ${EXAM_DB_USER:-oralai_exam_user}
+      EXAM_DB_PASSWORD: ${EXAM_DB_PASSWORD:?EXAM_DB_PASSWORD must be set in .env}
+      SUBMISSION_DB_NAME: ${SUBMISSION_DB_NAME:-oralai_submission}
+      SUBMISSION_DB_USER: ${SUBMISSION_DB_USER:-oralai_submission_user}
+      SUBMISSION_DB_PASSWORD: ${SUBMISSION_DB_PASSWORD:?SUBMISSION_DB_PASSWORD must be set in .env}
+      SCORING_DB_NAME: ${SCORING_DB_NAME:-oralai_scoring}
+      SCORING_DB_USER: ${SCORING_DB_USER:-oralai_scoring_user}
+      SCORING_DB_PASSWORD: ${SCORING_DB_PASSWORD:?SCORING_DB_PASSWORD must be set in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - oralai_postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - oralai-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  redis:
+    image: redis:7.4.12-alpine
+    container_name: oralai-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    command:
+      - sh
+      - -eu
+      - -c
+      - |
+        umask 077
+        escaped_pw=$$(printf '%s' "$$REDIS_PASSWORD" | sed 's/\\/\\\\/g; s/"/\\"/g')
+        cat > /tmp/redis.conf <<EOF
+        bind 0.0.0.0
+        protected-mode yes
+        port 6379
+        dir /data
+        appendonly yes
+        appendfsync everysec
+        save 60 1
+        requirepass "$${escaped_pw}"
+        EOF
+        exec redis-server /tmp/redis.conf
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - oralai_redis_data:/data
+    networks:
+      - oralai-network
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli -h 127.0.0.1 ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: oralai-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER must be set in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set in .env}
+    command: ["server", "/data", "--console-address", ":9001"]
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - oralai_minio_data:/data
+    networks:
+      - oralai-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/bin/bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /minio/health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && IFS= read -r status <&3 && case \"$$status\" in *'200 OK'*) exit 0;; *) exit 1;; esac"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  oralai-network:
+    name: oralai-network
+    driver: bridge
+
+volumes:
+  oralai_postgres_data:
+    name: oralai_postgres_data
+  oralai_redis_data:
+    name: oralai_redis_data
+  oralai_minio_data:
+    name: oralai_minio_data
