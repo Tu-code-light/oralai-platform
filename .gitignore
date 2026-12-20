@@ -1,0 +1,22 @@
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Gradle
+.gradle/
+build/
+**/build/
+
+# IDEs
+.idea/
+.vscode/
+
+# Python
+**/__pycache__/
+.venv/
+.pytest_cache/
+
+# Compiled and log files
+*.class
+*.log
