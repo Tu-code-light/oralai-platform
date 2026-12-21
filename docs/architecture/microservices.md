@@ -4,7 +4,8 @@
 
 - `api-gateway` routes external traffic and must not own business rules.
 - `identity-service` owns identities, roles, permissions, and refresh tokens.
-- `academic-service` owns subjects and questions.
+- `academic-service` owns subjects, learning outcomes, questions, and their
+  local question-to-outcome links.
 - `exam-service` owns exam sessions.
 - `submission-service` owns submissions and submission answers.
 - `scoring-service` owns scores and grading records.
