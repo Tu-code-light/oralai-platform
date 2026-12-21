@@ -3,7 +3,7 @@
 | Service | Owned data |
 | --- | --- |
 | Identity | users, roles, permissions, user_roles, role_permissions, refresh_tokens |
-| Academic | subjects, questions |
+| Academic | subjects, learning_outcomes, questions, question_learning_outcomes |
 | Exam | exam_sessions |
 | Submission | submissions, submission_answers |
 | Scoring | scores, grading_records |

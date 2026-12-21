@@ -2,8 +2,8 @@
 
 ORALAI is a microservices platform with Java services, an independently deployable
 Python AI Core, and dedicated locations for future desktop, web, and infrastructure
-work. This repository currently contains service skeletons only; business features
-are intentionally out of scope.
+work. The Java services include an authentication/RBAC foundation; business-domain
+APIs remain intentionally unimplemented.
 
 ## Repository layout
 
@@ -57,4 +57,4 @@ the pinned requirements, then run `python -m pytest`.
 
 ## Engineering rules
 
-See [docs/AI_RULES.md](docs/AI_RULES.md) and the [architecture documentation](docs/architecture/overview.md).
+See [docs/AI_RULES.md](docs/AI_RULES.md), the [architecture documentation](docs/architecture/overview.md), and the [security documentation](docs/security/README.md).

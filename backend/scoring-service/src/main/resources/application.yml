@@ -1,0 +1,27 @@
+server:
+  port: ${SCORING_SERVICE_PORT:8085}
+
+spring:
+  application:
+    name: scoring-service
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+oralai:
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:http://localhost:8081}
+      jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+      accepted-audiences: ${SCORING_SERVICE_JWT_AUDIENCES:oralai-api,scoring-service}
