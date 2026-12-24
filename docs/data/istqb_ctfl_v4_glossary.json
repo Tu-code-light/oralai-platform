@@ -1,0 +1,577 @@
+{
+  "metadata": {
+    "name": "OralAI Core ISTQB CTFL v4.0.1 Glossary",
+    "version": "1.0",
+    "standard": "ISTQB Certified Tester Foundation Level (CTFL) v4.0.1",
+    "total_terms": 60,
+    "categories": [
+      {
+        "code": "FUNDAMENTALS_SDLC",
+        "name_vi": "Nền tảng Kiểm thử & Vòng đời SDLC",
+        "syllabus_chapters": ["1", "2"]
+      },
+      {
+        "code": "STATIC_TESTING",
+        "name_vi": "Kiểm thử Tĩnh & Đánh giá tài liệu",
+        "syllabus_chapters": ["3"]
+      },
+      {
+        "code": "TEST_DESIGN",
+        "name_vi": "Kỹ thuật Phân tích & Thiết kế Kiểm thử",
+        "syllabus_chapters": ["4"]
+      },
+      {
+        "code": "TEST_MANAGEMENT",
+        "name_vi": "Quản lý Kiểm thử, Rủi ro & Lỗi",
+        "syllabus_chapters": ["5"]
+      },
+      {
+        "code": "TEST_TOOLS_AUTOMATION",
+        "name_vi": "Công cụ, Môi trường & Tự động hóa Kiểm thử",
+        "syllabus_chapters": ["6"]
+      }
+    ]
+  },
+  "terms": [
+    {
+      "id": "ISTQB-001",
+      "canonical_form": "Error",
+      "aliases": ["mistake", "human error"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.3",
+      "definition_vi": "Sai sót do con người tạo ra trong quá trình phân tích, thiết kế hoặc lập trình dẫn đến kết quả không đúng.",
+      "common_asr_errors": ["e rơ", "e ro", "error"]
+    },
+    {
+      "id": "ISTQB-002",
+      "canonical_form": "Defect",
+      "aliases": ["bug", "fault", "lỗi phần mềm"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.3",
+      "definition_vi": "Khiếm khuyết nằm trong mã nguồn, tài liệu hoặc thành phần hệ thống có thể gây ra sự cố khi thực thi.",
+      "common_asr_errors": ["đi phét", "đi fake", "bấc", "bắc"]
+    },
+    {
+      "id": "ISTQB-003",
+      "canonical_form": "Failure",
+      "aliases": ["system failure", "crash"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.3",
+      "definition_vi": "Sự cố xảy ra khi hệ thống thực thi và thể hiện hành vi sai lệch so với kết quả mong đợi.",
+      "common_asr_errors": ["phêu lơ", "phê lơ", "fail"]
+    },
+    {
+      "id": "ISTQB-004",
+      "canonical_form": "Root Cause",
+      "aliases": ["RCA", "root cause analysis", "nguyên nhân gốc rễ"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.3",
+      "definition_vi": "Nguyên nhân gốc rễ ban đầu dẫn đến việc phát sinh sai sót, khiếm khuyết hoặc sự cố.",
+      "common_asr_errors": ["rút co", "rút cót", "root cost"]
+    },
+    {
+      "id": "ISTQB-005",
+      "canonical_form": "Quality Assurance",
+      "aliases": ["QA", "đảm bảo chất lượng"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.2",
+      "definition_vi": "Cách tiếp cận hướng quy trình nhằm ngăn ngừa lỗi và đảm bảo các tiêu chuẩn chất lượng được tuân thủ.",
+      "common_asr_errors": ["kiu ây", "QA", "qua li ti"]
+    },
+    {
+      "id": "ISTQB-006",
+      "canonical_form": "Quality Control",
+      "aliases": ["QC", "kiểm soát chất lượng"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.2.2",
+      "definition_vi": "Các hoạt động hướng sản phẩm nhằm kiểm tra và phát hiện lỗi để đảm bảo sản phẩm đạt yêu cầu chất lượng.",
+      "common_asr_errors": ["kiu xi", "QC", "kiu si"]
+    },
+    {
+      "id": "ISTQB-007",
+      "canonical_form": "Verification",
+      "aliases": ["verify", "xác minh"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.1.1",
+      "definition_vi": "Xác nhận xem sản phẩm có được xây dựng đúng theo tài liệu đặc tả và yêu cầu kỹ thuật hay không.",
+      "common_asr_errors": ["ve ri phai", "ve ri fi cây sần"]
+    },
+    {
+      "id": "ISTQB-008",
+      "canonical_form": "Validation",
+      "aliases": ["validate", "thẩm định"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.1.1",
+      "definition_vi": "Xác nhận xem hệ thống có đáp ứng đúng nhu cầu thực tế của người dùng và nghiệp vụ hay không.",
+      "common_asr_errors": ["va li đết", "va li đây sần"]
+    },
+    {
+      "id": "ISTQB-009",
+      "canonical_form": "Shift-Left Testing",
+      "aliases": ["shift-left", "shift left"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "2.1.5",
+      "definition_vi": "Thực hành đưa các hoạt động kiểm thử vào giai đoạn sớm nhất có thể trong vòng đời phát triển phần mềm.",
+      "common_asr_errors": ["síp lép", "ship left", "shift led"]
+    },
+    {
+      "id": "ISTQB-010",
+      "canonical_form": "Whole-Team Approach",
+      "aliases": ["whole team", "whole-team"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "1.5.2",
+      "definition_vi": "Cách làm việc trong đó mọi thành viên trong nhóm phát triển đều cùng chia sẻ trách nhiệm về chất lượng sản phẩm.",
+      "common_asr_errors": ["hôn tim", "hole team", "whole team"]
+    },
+    {
+      "id": "ISTQB-011",
+      "canonical_form": "Test Pyramid",
+      "aliases": ["testing pyramid", "kim tự tháp kiểm thử"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "5.1.6",
+      "definition_vi": "Mô hình trực quan thể hiện tỷ trọng kiểm thử nên tập trung nhiều ở mức đơn vị (Unit) và ít dần lên mức giao diện (UI).",
+      "common_asr_errors": ["tét pi ra mít", "test pi ra mid"]
+    },
+    {
+      "id": "ISTQB-012",
+      "canonical_form": "Test-Driven Development",
+      "aliases": ["TDD"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "2.1.3",
+      "definition_vi": "Phương pháp phát triển phần mềm viết test case thất bại trước, sau đó viết code vừa đủ để pass test rồi refactor.",
+      "common_asr_errors": ["ti đi đi", "TDD", "tê đê đê"]
+    },
+    {
+      "id": "ISTQB-013",
+      "canonical_form": "Behavior-Driven Development",
+      "aliases": ["BDD"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "2.1.3",
+      "definition_vi": "Phương pháp phát triển dựa trên mô tả hành vi mong đợi của hệ thống bằng ngôn ngữ tự nhiên (Given-When-Then).",
+      "common_asr_errors": ["bi đi đi", "BDD", "bê đê đê"]
+    },
+    {
+      "id": "ISTQB-014",
+      "canonical_form": "Acceptance Test-Driven Development",
+      "aliases": ["ATDD"],
+      "category": "FUNDAMENTALS_SDLC",
+      "syllabus_chapter": "2.1.3",
+      "definition_vi": "Phương pháp phát triển định hướng bởi các tiêu chí và kịch bản kiểm thử chấp nhận được thống nhất trước khi lập trình.",
+      "common_asr_errors": ["ây ti đi đi", "ATDD", "a tê đê đê"]
+    },
+    {
+      "id": "ISTQB-015",
+      "canonical_form": "Static Testing",
+      "aliases": ["static test", "kiểm thử tĩnh"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.1.1",
+      "definition_vi": "Kiểm thử đánh giá sản phẩm công việc (tài liệu, mã nguồn) mà không thực thi chương trình.",
+      "common_asr_errors": ["sờ ta tích tét", "sta tic test"]
+    },
+    {
+      "id": "ISTQB-016",
+      "canonical_form": "Static Analysis",
+      "aliases": ["static code analysis", "phân tích tĩnh"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.1.1",
+      "definition_vi": "Quá trình sử dụng công cụ tự động phân tích mã nguồn hoặc cấu trúc tài liệu để phát hiện lỗi mà không chạy code.",
+      "common_asr_errors": ["sta tic a na lai xít", "static analyze"]
+    },
+    {
+      "id": "ISTQB-017",
+      "canonical_form": "Dynamic Testing",
+      "aliases": ["dynamic test", "kiểm thử động"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.1.3",
+      "definition_vi": "Kiểm thử yêu cầu thực thi mã nguồn hoặc hệ thống với dữ liệu đầu vào để quan sát hành vi thực tế.",
+      "common_asr_errors": ["đai na mích tét", "dynamic test"]
+    },
+    {
+      "id": "ISTQB-018",
+      "canonical_form": "Walkthrough",
+      "aliases": ["walk-through"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.2.4",
+      "definition_vi": "Hình thức review trong đó tác giả trực tiếp trình bày, dẫn dắt người tham gia qua tài liệu để lấy góp ý và tìm lỗi.",
+      "common_asr_errors": ["quắc tru", "work through", "walk thru"]
+    },
+    {
+      "id": "ISTQB-019",
+      "canonical_form": "Technical Review",
+      "aliases": ["tech review"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.2.4",
+      "definition_vi": "Hình thức review do các chuyên gia kỹ thuật thực hiện nhằm phát hiện lỗi kỹ thuật và đạt đồng thuận giải pháp.",
+      "common_asr_errors": ["téc ni cồ ri viu", "tech review"]
+    },
+    {
+      "id": "ISTQB-020",
+      "canonical_form": "Inspection",
+      "aliases": ["formal inspection"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.2.4",
+      "definition_vi": "Hình thức review chính quy và chặt chẽ nhất, có vai trò rõ ràng, checklist, tiêu chí đầu vào/đầu ra và thu thập số liệu.",
+      "common_asr_errors": ["in spéc sần", "in pec sần", "inspection"]
+    },
+    {
+      "id": "ISTQB-021",
+      "canonical_form": "Informal Review",
+      "aliases": ["peer review", "pair review"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.2.4",
+      "definition_vi": "Hình thức review không chính thức, không theo quy trình cứng nhằm phát hiện lỗi nhanh với chi phí thấp.",
+      "common_asr_errors": ["in pho mờ ri viu", "in formal review"]
+    },
+    {
+      "id": "ISTQB-022",
+      "canonical_form": "Anomaly",
+      "aliases": ["finding", "bất thường"],
+      "category": "STATIC_TESTING",
+      "syllabus_chapter": "3.2.1",
+      "definition_vi": "Bất kỳ điều kiện hay điểm bất thường nào sai lệch so với đặc tả, chuẩn mực hoặc kỳ vọng được phát hiện khi review/test.",
+      "common_asr_errors": ["ơ no ma li", "a no ma ly"]
+    },
+    {
+      "id": "ISTQB-023",
+      "canonical_form": "Black-Box Testing",
+      "aliases": ["black-box", "black box", "specification-based testing", "kiểm thử hộp đen"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.2",
+      "definition_vi": "Kỹ thuật kiểm thử thiết kế test case dựa trên tài liệu đặc tả và hành vi bên ngoài mà không xem cấu trúc code bên trong.",
+      "common_asr_errors": ["blách bóc", "black box"]
+    },
+    {
+      "id": "ISTQB-024",
+      "canonical_form": "White-Box Testing",
+      "aliases": ["white-box", "white box", "structure-based testing", "kiểm thử hộp trắng"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.3",
+      "definition_vi": "Kỹ thuật kiểm thử thiết kế test case dựa trên cấu trúc mã nguồn hoặc kiến trúc nội bộ của hệ thống.",
+      "common_asr_errors": ["quai bóc", "white box"]
+    },
+    {
+      "id": "ISTQB-025",
+      "canonical_form": "Experience-Based Testing",
+      "aliases": ["experience-based", "kiểm thử dựa trên kinh nghiệm"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.4",
+      "definition_vi": "Kỹ thuật kiểm thử tận dụng kiến thức, trực giác và kinh nghiệm của người kiểm thử để thiết kế test case.",
+      "common_asr_errors": ["ích pi ri ần bây", "experience base"]
+    },
+    {
+      "id": "ISTQB-026",
+      "canonical_form": "Equivalence Partitioning",
+      "aliases": ["EP", "phân vùng tương đương"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.2.1",
+      "definition_vi": "Kỹ thuật hộp đen chia tập dữ liệu đầu vào/đầu ra thành các phân vùng mà hệ thống được kỳ vọng xử lý tương đương nhau.",
+      "common_asr_errors": ["e qui va lân pa ti sần ning", "EP", "i pi"]
+    },
+    {
+      "id": "ISTQB-027",
+      "canonical_form": "Boundary Value Analysis",
+      "aliases": ["BVA", "boundary value", "phân tích giá trị biên"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.2.2",
+      "definition_vi": "Kỹ thuật hộp đen tập trung kiểm thử các giá trị tại ranh giới của các phân vùng tương đương có thứ tự (2-value hoặc 3-value BVA).",
+      "common_asr_errors": ["bao đơ ri va liu", "BVA", "bav", "bê vê a"]
+    },
+    {
+      "id": "ISTQB-028",
+      "canonical_form": "Decision Table Testing",
+      "aliases": ["decision table", "bảng quyết định"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.2.3",
+      "definition_vi": "Kỹ thuật hộp đen kiểm thử các tổ hợp điều kiện đầu vào và hành động tương ứng thông qua bảng quyết định.",
+      "common_asr_errors": ["đi xi dần tây bồ", "decision table"]
+    },
+    {
+      "id": "ISTQB-029",
+      "canonical_form": "State Transition Testing",
+      "aliases": ["state transition", "chuyển đổi trạng thái"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.2.4",
+      "definition_vi": "Kỹ thuật hộp đen mô hình hóa các trạng thái hợp lệ/không hợp lệ và sự kiện chuyển đổi giữa các trạng thái của hệ thống.",
+      "common_asr_errors": ["sờ tết chan di sần", "state transition"]
+    },
+    {
+      "id": "ISTQB-030",
+      "canonical_form": "Statement Coverage",
+      "aliases": ["statement testing", "bao phủ câu lệnh"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.3.1",
+      "definition_vi": "Chỉ số hộp trắng đo tỷ lệ phần trăm các câu lệnh thực thi được trong mã nguồn đã được chạy qua bởi bộ kiểm thử.",
+      "common_asr_errors": ["sờ tết mần co vơ rết", "statement coverage"]
+    },
+    {
+      "id": "ISTQB-031",
+      "canonical_form": "Branch Coverage",
+      "aliases": ["branch testing", "bao phủ nhánh"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.3.2",
+      "definition_vi": "Chỉ số hộp trắng chuẩn CTFL v4.0.1 đo tỷ lệ phần trăm các nhánh điều khiển (có điều kiện và vô điều kiện) đã được thực thi.",
+      "common_asr_errors": ["bờ ren co vơ rết", "brand coverage", "branch coverage"]
+    },
+    {
+      "id": "ISTQB-032",
+      "canonical_form": "Code Coverage",
+      "aliases": ["coverage", "độ bao phủ mã nguồn"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.3",
+      "definition_vi": "Thước đo mức độ mã nguồn của chương trình đã được thực thi khi chạy một bộ kiểm thử.",
+      "common_asr_errors": ["cốt co vơ rết", "code cover"]
+    },
+    {
+      "id": "ISTQB-033",
+      "canonical_form": "Error Guessing",
+      "aliases": ["fault guessing", "đoán lỗi"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.4.1",
+      "definition_vi": "Kỹ thuật dựa trên kinh nghiệm dự đoán các lỗi phổ biến mà lập trình viên dễ mắc phải để thiết kế test case nhắm trúng lỗi.",
+      "common_asr_errors": ["e rơ gét sinh", "error guessing"]
+    },
+    {
+      "id": "ISTQB-034",
+      "canonical_form": "Exploratory Testing",
+      "aliases": ["exploratory test", "kiểm thử thăm dò"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.4.2",
+      "definition_vi": "Kỹ thuật trong đó người kiểm thử đồng thời học hệ thống, thiết kế và thực thi kiểm thử một cách linh hoạt (thường theo session).",
+      "common_asr_errors": ["ích plo ra to ri", "explore testing"]
+    },
+    {
+      "id": "ISTQB-035",
+      "canonical_form": "Checklist-Based Testing",
+      "aliases": ["checklist testing", "kiểm thử theo checklist"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.4.3",
+      "definition_vi": "Kỹ thuật dựa trên kinh nghiệm sử dụng danh sách các mục cần kiểm tra (checklist) làm hướng dẫn thiết kế và thực thi test.",
+      "common_asr_errors": ["chếch lít bây tét tinh", "checklist base"]
+    },
+    {
+      "id": "ISTQB-036",
+      "canonical_form": "Test Condition",
+      "aliases": ["condition", "điều kiện kiểm thử"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "1.4.1",
+      "definition_vi": "Một khía cạnh có thể kiểm thử được của thành phần hoặc hệ thống, được rút ra từ tài liệu cơ sở (test basis).",
+      "common_asr_errors": ["tét con đi sần", "test condition"]
+    },
+    {
+      "id": "ISTQB-037",
+      "canonical_form": "Test Oracle",
+      "aliases": ["oracle"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "1.4.1",
+      "definition_vi": "Nguồn thông tin chuẩn dùng để xác định kết quả mong đợi nhằm so sánh với kết quả thực tế của hệ thống đang kiểm thử.",
+      "common_asr_errors": ["tét o ra cồ", "test oracle"]
+    },
+    {
+      "id": "ISTQB-038",
+      "canonical_form": "Collaborative User Story Writing",
+      "aliases": ["three amigos", "acceptance criteria"],
+      "category": "TEST_DESIGN",
+      "syllabus_chapter": "4.5.1",
+      "definition_vi": "Cách tiếp cận hợp tác giữa BA, Dev và Tester để cùng viết User Story rõ ràng kèm tiêu chí chấp nhận kiểm thử được.",
+      "common_asr_errors": ["cô la bơ rây típ", "three amigo"]
+    },
+    {
+      "id": "ISTQB-039",
+      "canonical_form": "Regression Testing",
+      "aliases": ["regression test", "kiểm thử hồi quy"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "2.2.3",
+      "definition_vi": "Kiểm thử lại phần hệ thống chưa thay đổi để đảm bảo các chỉnh sửa hoặc tính năng mới không gây ra lỗi ngoài ý muốn.",
+      "common_asr_errors": ["ri grét sần tét", "regression test"]
+    },
+    {
+      "id": "ISTQB-040",
+      "canonical_form": "Confirmation Testing",
+      "aliases": ["retest", "re-testing", "confirmation test", "kiểm thử xác nhận"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "2.2.3",
+      "definition_vi": "Chạy lại các test case từng thất bại sau khi lỗi đã được sửa để xác nhận lỗi gốc đã thực sự được khắc phục.",
+      "common_asr_errors": ["con phơm mây sần", "ri tét", "retest"]
+    },
+    {
+      "id": "ISTQB-041",
+      "canonical_form": "Maintenance Testing",
+      "aliases": ["maintenance test", "kiểm thử bảo trì"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "2.3",
+      "definition_vi": "Kiểm thử thực hiện khi hệ thống đang vận hành có sự thay đổi, nâng cấp, di chuyển hạ tầng hoặc ngừng hoạt động.",
+      "common_asr_errors": ["mên tê nần tét", "maintain test"]
+    },
+    {
+      "id": "ISTQB-042",
+      "canonical_form": "Impact Analysis",
+      "aliases": ["change impact analysis", "phân tích tác động"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "2.3",
+      "definition_vi": "Đánh giá phạm vi và mức độ ảnh hưởng của một thay đổi để quyết định phần nào cần chạy kiểm thử hồi quy.",
+      "common_asr_errors": ["im pắc a na lai xít", "impact analyze"]
+    },
+    {
+      "id": "ISTQB-043",
+      "canonical_form": "Risk-Based Testing",
+      "aliases": ["RBT", "kiểm thử dựa trên rủi ro"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "5.2",
+      "definition_vi": "Chiến lược kiểm thử ưu tiên nguồn lực và thứ tự thực thi dựa trên mức độ rủi ro (khả năng xảy ra và tác động).",
+      "common_asr_errors": ["rít bây tét tinh", "RBT", "risk base"]
+    },
+    {
+      "id": "ISTQB-044",
+      "canonical_form": "Test Plan",
+      "aliases": ["master test plan", "kế hoạch kiểm thử"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "5.1.1",
+      "definition_vi": "Tài liệu mô tả mục tiêu, phạm vi, chiến lược, lịch trình, nguồn lực và tiêu chí kiểm thử cho một dự án hoặc giai đoạn.",
+      "common_asr_errors": ["tét plen", "test plan"]
+    },
+    {
+      "id": "ISTQB-045",
+      "canonical_form": "Entry Criteria",
+      "aliases": ["Definition of Ready", "DoR", "tiêu chí đầu vào"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "5.1.3",
+      "definition_vi": "Tập hợp các điều kiện tiên quyết phải thỏa mãn trước khi bắt đầu một hoạt động kiểm thử cụ thể.",
+      "common_asr_errors": ["en tri crai tia", "DoR", "đê ô rờ"]
+    },
+    {
+      "id": "ISTQB-046",
+      "canonical_form": "Exit Criteria",
+      "aliases": ["Definition of Done", "DoD", "tiêu chí đầu ra"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "5.1.3",
+      "definition_vi": "Tập hợp các điều kiện cần đạt được để xác định một hoạt động kiểm thử đã hoàn tất.",
+      "common_asr_errors": ["ếch xít crai tia", "DoD", "đê ô đê"]
+    },
+    {
+      "id": "ISTQB-047",
+      "canonical_form": "Traceability Matrix",
+      "aliases": ["RTM", "requirements traceability", "ma trận truy vết"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "1.4.4",
+      "definition_vi": "Bảng ánh xạ hai chiều giữa các mục yêu cầu (test basis) với test condition, test case và defect để kiểm soát độ bao phủ.",
+      "common_asr_errors": ["trây xơ bi li ti", "RTM", "trace matrix"]
+    },
+    {
+      "id": "ISTQB-048",
+      "canonical_form": "Test Basis",
+      "aliases": ["basis", "tài liệu cơ sở kiểm thử"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "1.4.1",
+      "definition_vi": "Tập hợp tri thức và tài liệu (như SRS, User Story, kiến trúc) dùng làm cơ sở để phân tích và thiết kế kiểm thử.",
+      "common_asr_errors": ["tét bây xít", "test basic"]
+    },
+    {
+      "id": "ISTQB-049",
+      "canonical_form": "Test Suite",
+      "aliases": ["test set", "bộ kiểm thử"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "1.4.3",
+      "definition_vi": "Tập hợp các test case hoặc test script được gom nhóm theo một mục tiêu hay lịch trình thực thi nhất định.",
+      "common_asr_errors": ["tét suýt", "test sweet", "test suit"]
+    },
+    {
+      "id": "ISTQB-050",
+      "canonical_form": "Defect Lifecycle",
+      "aliases": ["bug lifecycle", "defect management", "vòng đời lỗi"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "5.5",
+      "definition_vi": "Chuỗi trạng thái mà một báo cáo lỗi trải qua từ lúc phát hiện, phân loại, sửa lỗi, xác nhận lại cho đến khi đóng.",
+      "common_asr_errors": ["đi phét lai sai cồ", "bug life cycle"]
+    },
+    {
+      "id": "ISTQB-051",
+      "canonical_form": "Test Charter",
+      "aliases": ["charter"],
+      "category": "TEST_MANAGEMENT",
+      "syllabus_chapter": "4.4.2",
+      "definition_vi": "Tuyên bố ngắn gọn về mục tiêu, phạm vi và định hướng cho một phiên kiểm thử thăm dò (Exploratory Testing).",
+      "common_asr_errors": ["tét cha tơ", "test chapter"]
+    },
+    {
+      "id": "ISTQB-052",
+      "canonical_form": "Test Automation",
+      "aliases": ["automation testing", "tự động hóa kiểm thử"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.2",
+      "definition_vi": "Sử dụng công cụ phần mềm để thực thi kiểm thử và so sánh kết quả thực tế với kết quả mong đợi một cách tự động.",
+      "common_asr_errors": ["au tô mây sần", "auto test"]
+    },
+    {
+      "id": "ISTQB-053",
+      "canonical_form": "Test Harness",
+      "aliases": ["harness"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.1",
+      "definition_vi": "Tập hợp phần mềm, dữ liệu test và công cụ cấu hình dùng để chạy tự động một đơn vị chương trình và ghi nhận kết quả.",
+      "common_asr_errors": ["tét ha nét", "test honest", "test hardness"]
+    },
+    {
+      "id": "ISTQB-054",
+      "canonical_form": "Mocking",
+      "aliases": ["mock", "mock object"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.1",
+      "definition_vi": "Kỹ thuật tạo đối tượng giả lập hành vi và xác minh tương tác của các phụ thuộc bên ngoài nhằm cô lập đơn vị đang kiểm thử.",
+      "common_asr_errors": ["móc kinh", "mốc", "mocking"]
+    },
+    {
+      "id": "ISTQB-055",
+      "canonical_form": "Test Stub",
+      "aliases": ["stub"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.1",
+      "definition_vi": "Thành phần giả thay thế cho module cấp dưới chưa hoàn thiện, trả về dữ liệu định sẵn để phục vụ kiểm thử.",
+      "common_asr_errors": ["sờ tấp", "test stop", "stub"]
+    },
+    {
+      "id": "ISTQB-056",
+      "canonical_form": "Test Driver",
+      "aliases": ["driver"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.1",
+      "definition_vi": "Thành phần giả đóng vai trò gọi thực thi module cấp dưới đang được kiểm thử khi module cấp trên chưa có.",
+      "common_asr_errors": ["tét đờ rai vơ", "test drive"]
+    },
+    {
+      "id": "ISTQB-057",
+      "canonical_form": "Assertion",
+      "aliases": ["assert"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.2",
+      "definition_vi": "Câu lệnh kiểm tra điều kiện logic trong test tự động để xác định test case pass hay fail so với kết quả mong đợi.",
+      "common_asr_errors": ["ơ sơ sần", "a sớt", "assert"]
+    },
+    {
+      "id": "ISTQB-058",
+      "canonical_form": "Flaky Test",
+      "aliases": ["flaky", "flaky tests"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "6.2",
+      "definition_vi": "Bài kiểm thử tự động cho kết quả không ổn định (lúc pass lúc fail) dù mã nguồn không hề thay đổi.",
+      "common_asr_errors": ["phờ lây ki", "flash key test", "flaky"]
+    },
+    {
+      "id": "ISTQB-059",
+      "canonical_form": "Continuous Integration",
+      "aliases": ["CI", "tích hợp liên tục"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "2.1.4",
+      "definition_vi": "Thực hành kỹ thuật tự động build và chạy kiểm thử thường xuyên mỗi khi lập trình viên tích hợp mã nguồn vào nhánh chung.",
+      "common_asr_errors": ["xi ai", "CI", "con ti niu ớt"]
+    },
+    {
+      "id": "ISTQB-060",
+      "canonical_form": "Test Environment",
+      "aliases": ["test bed", "staging", "môi trường kiểm thử"],
+      "category": "TEST_TOOLS_AUTOMATION",
+      "syllabus_chapter": "1.4.2",
+      "definition_vi": "Môi trường bao gồm phần cứng, phần mềm, mạng, dữ liệu và công cụ được cấu hình để thực thi các ca kiểm thử.",
+      "common_asr_errors": ["tét in vai rơ mần", "test environment"]
+    }
+  ]
+}
