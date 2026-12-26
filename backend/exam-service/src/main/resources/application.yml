@@ -1,0 +1,50 @@
+server:
+  port: ${EXAM_SERVICE_PORT:8083}
+
+spring:
+  application:
+    name: exam-service
+  datasource:
+    url: ${EXAM_DB_JDBC_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${EXAM_DB_NAME:oralai_exam}}
+    username: ${EXAM_DB_USER:oralai_exam_user}
+    password: ${EXAM_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+    schemas: public
+    table: flyway_schema_history
+    validate-on-migrate: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+oralai:
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:http://localhost:8081}
+      jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+      accepted-audiences: ${EXAM_SERVICE_JWT_AUDIENCES:oralai-api,exam-service}
+  services:
+    identity-base-url: ${IDENTITY_SERVICE_BASE_URL:http://localhost:8081}
+    academic-base-url: ${ACADEMIC_SERVICE_BASE_URL:http://localhost:8082}
+    client-id: ${EXAM_SERVICE_CLIENT_ID:exam-service}
+    client-secret: ${EXAM_SERVICE_CLIENT_SECRET:}
+    connect-timeout: ${SERVICE_CONNECT_TIMEOUT:PT2S}
+    read-timeout: ${SERVICE_READ_TIMEOUT:PT3S}

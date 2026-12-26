@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'oralai-backend'
+
+include 'api-gateway'
+include 'identity-service'
+include 'academic-service'
+include 'exam-service'
+include 'submission-service'
+include 'scoring-service'
+include 'integration-tests'

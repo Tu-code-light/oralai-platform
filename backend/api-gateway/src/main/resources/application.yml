@@ -1,0 +1,42 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: identity-service
+              uri: ${IDENTITY_SERVICE_BASE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/users/**
+            - id: academic-service
+              uri: ${ACADEMIC_SERVICE_BASE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/subjects/**,/api/v1/questions/**,/api/v1/learning-outcomes/**
+            - id: exam-service
+              uri: ${EXAM_SERVICE_BASE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/exam-sessions/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+oralai:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:http://localhost:8081}
+      jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+      accepted-audiences: ${API_GATEWAY_JWT_AUDIENCES:oralai-api,api-gateway}
