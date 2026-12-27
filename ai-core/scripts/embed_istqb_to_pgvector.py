@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS istqb_ontology (
     embedding vector({EMBEDDING_DIM}) NOT NULL
 );
 """
+CREATE_HNSW_INDEX_SQL = """
+CREATE INDEX IF NOT EXISTS idx_istqb_ontology_embedding_hnsw
+    ON istqb_ontology
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);
+"""
 UPSERT_SQL = """
 INSERT INTO istqb_ontology (term, definition, category, embedding)
 VALUES (%s, %s, %s, %s::vector)
@@ -218,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
             with conn.cursor() as cur:
                 cur.execute(CREATE_EXTENSION_SQL)
                 cur.execute(CREATE_TABLE_SQL)
+                cur.execute(CREATE_HNSW_INDEX_SQL)
 
                 for idx, record in enumerate(records, start=1):
                     term = str(record["term"]).strip()

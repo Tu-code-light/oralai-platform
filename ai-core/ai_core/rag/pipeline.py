@@ -35,8 +35,25 @@ CATEGORIES: tuple[str, ...] = (
     "Quality Types/Metrics",
 )
 
+PROMPT_VERSION = "v2.0"
+
+CLASSIFICATION_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "TERM": {"type": "string"},
+        "CANONICAL_FORM": {"type": "string"},
+        "CATEGORY": {"type": "string", "enum": list(CATEGORIES)},
+        "REASONING": {"type": "string"},
+        "CONFIDENCE": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+    },
+    "required": ["TERM", "CANONICAL_FORM", "CATEGORY", "REASONING", "CONFIDENCE"],
+    "additionalProperties": False,
+}
+
 SYSTEM_PROMPT = f"""You are an ISTQB CTFL v4.0.1 terminology classification engine for OralAI.
-Your job is to classify a software testing term into EXACTLY ONE of these 5 categories:
+Prompt Version: {PROMPT_VERSION}
+
+Your job is to classify a software testing term (possibly from Vietnamese sentences with English testing terms) into EXACTLY ONE of these 5 categories:
 - {CATEGORIES[0]}
 - {CATEGORIES[1]}
 - {CATEGORIES[2]}
@@ -45,13 +62,34 @@ Your job is to classify a software testing term into EXACTLY ONE of these 5 cate
 
 Rules:
 1. Respond with a SINGLE valid JSON object only. Do NOT include markdown fences or extra text.
-2. Use the provided ISTQB Glossary context to ground your classification.
+2. Ground your classification in the provided ISTQB Glossary context and the sentence context.
 3. The JSON object MUST contain EXACTLY these 5 keys:
    - "TERM": original input term (string)
    - "CANONICAL_FORM": standardized ISTQB English term (string)
    - "CATEGORY": one of the 5 exact category names listed above (string)
    - "REASONING": concise explanation referencing the retrieved context (string)
    - "CONFIDENCE": float between 0.0 and 1.0 reflecting classification certainty (number)
+4. Disambiguate polysemous terms using SENTENCE_CONTEXT (e.g., "stub" as a test double vs. payment stub; "smoke" as smoke testing vs. fire smoke).
+
+Few-shot examples:
+
+Example 1 (Vietnamese + English technique term):
+TERM: "boundary value"
+SENTENCE_CONTEXT: "Khi test form nhập tuổi từ 18 đến 60, nhóm em áp dụng kỹ thuật boundary value để chọn các giá trị 17, 18, 60, 61."
+Output:
+{{"TERM": "boundary value", "CANONICAL_FORM": "Boundary Value Analysis", "CATEGORY": "Testing Techniques", "REASONING": "Context describes selecting edge values (17, 18, 60, 61) for an input range, which is Boundary Value Analysis, a black-box testing technique.", "CONFIDENCE": 0.96}}
+
+Example 2 (Polysemous term "stub" in software testing context):
+TERM: "stub"
+SENTENCE_CONTEXT: "Trong integration test, do payment gateway chưa hoàn thiện nên em viết một stub trả về mã thành công giả lập."
+Output:
+{{"TERM": "stub", "CANONICAL_FORM": "Stub", "CATEGORY": "Test Artifacts/Work Products", "REASONING": "In the sentence, 'stub' refers to a skeletal/dummy software component used as a test double during integration testing, which is a test artifact/work product.", "CONFIDENCE": 0.91}}
+
+Example 3 (Polysemous term "smoke" in build verification context):
+TERM: "smoke"
+SENTENCE_CONTEXT: "Sau khi deploy bản build mới lên staging, QA chạy nhanh bộ smoke để đảm bảo các luồng chính không bị crash."
+Output:
+{{"TERM": "smoke", "CANONICAL_FORM": "Smoke Test", "CATEGORY": "Test Levels/Phases", "REASONING": "In this deployment context, 'smoke' refers to smoke testing — a quick sanity check phase on a new build before deeper testing.", "CONFIDENCE": 0.89}}
 """
 
 COSINE_QUERY_SQL = """
@@ -65,6 +103,7 @@ FROM istqb_ontology
 ORDER BY embedding <=> %s::vector ASC
 LIMIT %s;
 """
+DEFAULT_HNSW_EF_SEARCH = 40
 
 _JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
 
@@ -197,6 +236,7 @@ def _build_fallback_result(
         "REASONING": str(partial.get("REASONING") or f"Fallback triggered: {reason}").strip(),
         "CONFIDENCE": round(confidence, 4),
         "fallback": True,
+        "needs_manual_review": True,
         "fallback_reason": reason,
         "threshold": CONFIDENCE_THRESHOLD,
         "raw_response": raw_response,
@@ -246,12 +286,14 @@ def _validate_classification_payload(term: str, raw_text: str) -> dict[str, Any]
         "REASONING": str(data["REASONING"]).strip(),
         "CONFIDENCE": round(confidence, 4),
         "fallback": False,
+        "needs_manual_review": False,
         "fallback_reason": None,
         "threshold": CONFIDENCE_THRESHOLD,
     }
 
     if confidence < CONFIDENCE_THRESHOLD:
         result["fallback"] = True
+        result["needs_manual_review"] = True
         result["fallback_reason"] = (
             f"low_confidence: {confidence:.4f} < {CONFIDENCE_THRESHOLD:.2f}"
         )
@@ -259,8 +301,18 @@ def _validate_classification_payload(term: str, raw_text: str) -> dict[str, Any]
     return result
 
 
-def retrieve_context(term_or_query: str, top_k: int = 5) -> dict[str, Any]:
-    """Embed a query with bge-m3 and retrieve top-k ISTQB definitions via pgvector cosine similarity."""
+def retrieve_context(
+    term_or_query: str,
+    top_k: int = 5,
+    conn: Any | None = None,
+) -> dict[str, Any]:
+    """Embed a query with bge-m3 and retrieve top-k ISTQB definitions via HNSW cosine similarity.
+
+    Uses the ``<=>`` cosine distance operator so PostgreSQL leverages the HNSW
+    ``vector_cosine_ops`` index (``idx_istqb_ontology_embedding_hnsw``).
+    Pass an existing DB connection via ``conn`` when calling repeatedly (e.g., in
+    a worker loop or benchmark) to avoid per-call connection setup overhead.
+    """
     query = term_or_query.strip()
     if not query:
         raise ValueError("term_or_query must not be empty.")
@@ -271,20 +323,29 @@ def retrieve_context(term_or_query: str, top_k: int = 5) -> dict[str, Any]:
     ollama_url = os.getenv("OLLAMA_BASE_URL", DEFAULT_OLLAMA_URL)
     embed_model = os.getenv("OLLAMA_EMBED_MODEL", DEFAULT_EMBED_MODEL)
     timeout = int(os.getenv("OLLAMA_TIMEOUT", str(DEFAULT_TIMEOUT_SECONDS)))
+    ef_search = int(os.getenv("PGVECTOR_HNSW_EF_SEARCH", str(DEFAULT_HNSW_EF_SEARCH)))
 
-    start = time.perf_counter()
+    start_total = time.perf_counter()
+    embed_start = time.perf_counter()
     vector = _embed_text(query, ollama_url, embed_model, timeout)
+    embed_ms = (time.perf_counter() - embed_start) * 1000.0
     pg_vector = _format_pgvector(vector)
 
-    conn = _connect_postgres(_get_database_url())
+    owns_conn = conn is None
+    db_conn = _connect_postgres(_get_database_url()) if owns_conn else conn
+    db_start = time.perf_counter()
     try:
-        with conn.cursor() as cur:
+        with db_conn.cursor() as cur:
+            # Tune HNSW recall/latency trade-off for this query session.
+            cur.execute("SET LOCAL hnsw.ef_search = %s;", (ef_search,))
             cur.execute(COSINE_QUERY_SQL, (pg_vector, pg_vector, top_k))
             rows = cur.fetchall()
     finally:
-        conn.close()
+        if owns_conn:
+            db_conn.close()
+    db_ms = (time.perf_counter() - db_start) * 1000.0
+    elapsed_ms = (time.perf_counter() - start_total) * 1000.0
 
-    elapsed_ms = (time.perf_counter() - start) * 1000.0
     matches = [
         {
             "id": row[0],
@@ -300,13 +361,58 @@ def retrieve_context(term_or_query: str, top_k: int = 5) -> dict[str, Any]:
         "query": query,
         "top_k": top_k,
         "matches": matches,
+        "embed_ms": round(embed_ms, 2),
+        "db_ms": round(db_ms, 2),
         "elapsed_ms": round(elapsed_ms, 2),
         "meets_sla_300ms": elapsed_ms <= 300.0,
     }
 
 
+def _generate_with_structured_output(
+    ollama_url: str,
+    llm_model: str,
+    user_prompt: str,
+    timeout: int,
+) -> tuple[dict[str, Any], str]:
+    """Call Ollama /api/generate with JSON Schema structured output.
+
+    Falls back to ``format: "json"`` if the local Ollama version rejects a
+    schema object with HTTP 400.
+    """
+    base_payload: dict[str, Any] = {
+        "model": llm_model,
+        "system": SYSTEM_PROMPT,
+        "prompt": user_prompt,
+        "stream": False,
+        "options": {"temperature": 0.0},
+    }
+    try:
+        res = _post_json(
+            ollama_url,
+            "/api/generate",
+            {**base_payload, "format": CLASSIFICATION_JSON_SCHEMA},
+            timeout=timeout,
+        )
+        return res, "json_schema"
+    except urllib.error.HTTPError as exc:
+        if exc.code != 400:
+            raise
+        res = _post_json(
+            ollama_url,
+            "/api/generate",
+            {**base_payload, "format": "json"},
+            timeout=timeout,
+        )
+        return res, "json_fallback"
+
+
+def _should_retry_format(result: dict[str, Any]) -> bool:
+    reason = str(result.get("fallback_reason") or "")
+    return reason.startswith("invalid_json:") or reason.startswith("missing_keys:")
+
+
 def classify_term(term: str, sentence_context: str = "", top_k: int = 5) -> dict[str, Any]:
-    """Retrieve ISTQB context and classify a term via qwen2.5:3b with JSON validation & confidence gating."""
+    """Retrieve ISTQB context and classify a term via qwen2.5:3b with JSON Schema, 1 retry & confidence gating."""
     clean_term = term.strip()
     if not clean_term:
         raise ValueError("term must not be empty.")
@@ -328,28 +434,48 @@ def classify_term(term: str, sentence_context: str = "", top_k: int = 5) -> dict
     )
 
     llm_start = time.perf_counter()
+    output_mode = "error"
+    retry_count = 0
+    valid_on_first_try = False
     try:
-        response = _post_json(
+        response, output_mode = _generate_with_structured_output(
             ollama_url,
-            "/api/generate",
-            {
-                "model": llm_model,
-                "system": SYSTEM_PROMPT,
-                "prompt": user_prompt,
-                "format": "json",
-                "stream": False,
-                "options": {"temperature": 0.0},
-            },
-            timeout=timeout,
+            llm_model,
+            user_prompt,
+            timeout,
         )
         raw_output = str(response.get("response") or "")
         result = _validate_classification_payload(clean_term, raw_output)
+        valid_on_first_try = not _should_retry_format(result) and not str(
+            result.get("fallback_reason") or ""
+        ).startswith(("invalid_category:", "invalid_confidence:"))
+
+        if _should_retry_format(result):
+            retry_count = 1
+            retry_prompt = (
+                f"{user_prompt}\n\n"
+                f"IMPORTANT: Your previous output was invalid ({result['fallback_reason']}). "
+                "Return ONLY one valid JSON object with EXACTLY these 5 keys: "
+                "TERM, CANONICAL_FORM, CATEGORY, REASONING, CONFIDENCE."
+            )
+            response, output_mode = _generate_with_structured_output(
+                ollama_url,
+                llm_model,
+                retry_prompt,
+                timeout,
+            )
+            raw_output = str(response.get("response") or "")
+            result = _validate_classification_payload(clean_term, raw_output)
     except (urllib.error.URLError, TimeoutError, OSError, RuntimeError) as exc:
         result = _build_fallback_result(clean_term, f"ollama_error: {exc}")
 
     llm_elapsed_ms = (time.perf_counter() - llm_start) * 1000.0
     total_elapsed_ms = (time.perf_counter() - total_start) * 1000.0
 
+    result["prompt_version"] = PROMPT_VERSION
+    result["format_mode"] = output_mode
+    result["retry_count"] = retry_count
+    result["valid_on_first_try"] = valid_on_first_try
     result["retrieval_ms"] = retrieval["elapsed_ms"]
     result["llm_ms"] = round(llm_elapsed_ms, 2)
     result["total_ms"] = round(total_elapsed_ms, 2)
