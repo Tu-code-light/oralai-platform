@@ -1,0 +1,52 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <defs>
+    <linearGradient id="oralai" x1="20" y1="20" x2="220" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#06B6D4"/>
+      <stop offset=".5" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#9333EA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- OA symbol -->
+  <path
+    d="M105 38C91 20 64 16 43 29C18 44 13 78 31 101C48 123 80 127 103 110L190 31C198 24 210 28 215 37L232 65"
+    stroke="url(#oralai)"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Letter A -->
+  <path
+    d="M165 91L183 55L201 91M174 78H192"
+    stroke="url(#oralai)"
+    stroke-width="12"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Microphone -->
+  <rect
+    x="54"
+    y="51"
+    width="12"
+    height="31"
+    rx="6"
+    fill="#2563EB"
+  />
+
+  <path
+    d="M44 68V73C44 82 51 89 60 89C69 89 76 82 76 73V68"
+    stroke="#2563EB"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+
+  <path
+    d="M60 89V99M51 99H69"
+    stroke="#2563EB"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>
