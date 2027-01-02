@@ -1,0 +1,159 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check UTF-8 BOM on text/script files
+        shell: bash
+        run: |
+          bom_hits=$(git ls-files -z | xargs -0 python3 -c '
+          import sys
+          bad = []
+          for p in sys.argv[1:]:
+              try:
+                  data = open(p, "rb").read()
+              except OSError:
+                  continue
+              if data.startswith(b"\xef\xbb\xbf"):
+                  bad.append(p)
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          ' 2>&1) || {
+            echo "Found UTF-8 BOM in:"
+            echo "$bom_hits"
+            exit 1
+          }
+      - name: Validate YAML workflows and JSON files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          files = glob.glob(".github/workflows/*.yml") + glob.glob(".github/workflows/*.yaml")
+          # Kiểm tra thụt lề cơ bản & tab cho YAML (không phụ thuộc PyYAML)
+          for f in files:
+              with open(f, encoding="utf-8") as fh:
+                  for idx, line in enumerate(fh, 1):
+                      if "\t" in line:
+                          print(f"Tab found in {f}:{idx}")
+                          sys.exit(1)
+          for f in glob.glob("**/*.json", recursive=True):
+              if any(part in f for part in ("node_modules/", ".git/", "build/", "dist/")):
+                  continue
+              with open(f, encoding="utf-8") as fh:
+                  json.load(fh)
+          print("YAML/JSON basic checks passed.")
+          PY
+      - name: Check Python syntax in ai-core
+        shell: bash
+        run: |
+          if [ -d "ai-core" ]; then
+            python3 -m compileall -q ai-core
+          fi
+      - name: Check shell script syntax
+        shell: bash
+        run: |
+          while IFS= read -r -d '' script; do
+            bash -n "$script"
+          done < <(find . -name '*.sh' -not -path './.git/*' -not -path '*/node_modules/*' -print0)
+
+  backend:
+    needs: syntax-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect backend changes
+        id: changes
+        shell: bash
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" | grep -q '^backend/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.changes.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Run Gradle checks
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: backend
+        run: ./gradlew test
+
+  ai-core:
+    needs: syntax-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect ai-core changes
+        id: changes
+        shell: bash
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" | grep -q '^ai-core/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.changes.outputs.changed == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ai-core/requirements.txt
+      - name: Install dependencies & run pytest
+        if: steps.changes.outputs.changed == 'true'
+        working-directory: ai-core
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m pytest
+
+  client:
+    needs: syntax-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect client changes
+        id: changes
+        shell: bash
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" | grep -qE '^(desktop|web)/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.client == 'true'
+        with:
+          node-version: '22'
+      - name: Build client if present
+        if: steps.changes.outputs.client == 'true'
+        shell: bash
+        run: |
+          for dir in desktop web; do
+            if [ -f "$dir/package.json" ]; then
+              echo "Building $dir..."
+              npm --prefix "$dir" ci
+              npm --prefix "$dir" run build
+            fi
+          done
